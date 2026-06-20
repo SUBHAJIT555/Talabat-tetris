@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Talabat — Gesture Tetris</title>
+    <link rel="stylesheet" href="blockrain.css" />
+    <link rel="stylesheet" href="play-button.css" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="kiosk-app">
+    <div class="kiosk-shell">
+      <header class="app-header kiosk-header">
+        <div class="kiosk-header__glow" aria-hidden="true"></div>
+        <div class="brand-logo">
+          <img
+            src="assets/blocks/remix-logo.svg"
+            alt="Talabat"
+            width="224"
+            height="76"
+            decoding="async"
+          />
+        </div>
+        <h1 class="app-title">Gesture Tetris</h1>
+        <p class="tagline">Hand gestures · browser only</p>
+      </header>
+
+      <main class="kiosk-main app-main">
+        <div class="kiosk-bg-pattern" aria-hidden="true"></div>
+        <section class="game-stage game-panel" aria-label="Tetris game">
+          <div class="game-stage__inner">
+            <div class="game-wrap game-container">
+              <div class="game" id="tetris-game"></div>
+              <div
+                class="level-up-overlay"
+                id="level-up-overlay"
+                hidden
+                aria-live="assertive"
+                aria-hidden="true"
+              >
+                <p class="level-up-overlay__head">LEVEL UP!</p>
+                <p class="level-up-overlay__num" id="level-up-num">1</p>
+                <p class="level-up-overlay__title" id="level-up-title"></p>
+              </div>
+              <div
+                class="hand-lost-overlay"
+                id="hand-lost-overlay"
+                hidden
+                aria-live="assertive"
+                aria-hidden="true"
+              >
+                <div class="hand-lost-overlay__fx" aria-hidden="true">
+                  <span class="hand-lost-overlay__ring"></span>
+                  <span
+                    class="hand-lost-overlay__ring hand-lost-overlay__ring--delay"
+                  ></span>
+                </div>
+                <div class="hand-lost-overlay__panel">
+                  <span class="hand-lost-overlay__icon-wrap">
+                    <img
+                      class="hand-lost-overlay__icon hand-icon"
+                      src="assets/hand-icons/hand.svg"
+                      alt=""
+                      width="56"
+                      height="56"
+                    />
+                  </span>
+                  <h2 class="hand-lost-overlay__title">Hand not detected</h2>
+                  <p class="hand-lost-overlay__message">
+                    Position your hand in front of the camera to keep playing.
+                  </p>
+                  <ul class="hand-lost-overlay__tips">
+                    <li>Face the camera · arm&rsquo;s length away</li>
+                    <li>Keep your full hand inside the frame</li>
+                    <li>Open palm in view · use lower zones to move</li>
+                  </ul>
+                </div>
+              </div>
+              <div
+                class="score-overlay"
+                id="score-overlay"
+                hidden
+                aria-live="polite"
+                aria-hidden="true"
+              >
+                <div class="score-screen-panel" id="score-panel">
+                  <p class="score-screen__label">YOUR SCORE</p>
+                  <p class="score-screen__value" id="score-value">0</p>
+                  <p class="score-screen__label score-screen__label--spaced">
+                    LEVEL REACHED
+                  </p>
+                  <p class="score-screen__level" id="score-level">1</p>
+                  <p class="score-screen__level-title" id="score-level-title"></p>
+                  <h2 class="score-screen__praise" id="score-praise"></h2>
+                  <p class="score-screen__message" id="score-message"></p>
+                  <p class="score-screen__tagline">
+                    Recharge. Refresh. Ride Safe.
+                  </p>
+                </div>
+                <div class="score-thanks-panel" id="score-thanks" hidden>
+                  <p class="score-thanks__headline">Thanks for Playing!</p>
+                  <p class="score-thanks__sub">Next Rider Step Forward</p>
+                </div>
+              </div>
+            </div>
+            <p class="hint game-hint">
+              Face the camera · use hand gestures to play
+            </p>
+          </div>
+        </section>
+
+        <aside class="dashboard hud" aria-label="Game dashboard">
+          <div class="dashboard-card score-card hud-card dashboard-card--score">
+            <div class="dashboard-card__head">
+              <h2 class="dashboard-card__title">Score</h2>
+              <span class="dashboard-card__badge">LIVE</span>
+            </div>
+            <div class="score-display-wrap">
+              <p class="score-display" id="dashboard-score" aria-live="polite">
+                0
+              </p>
+              <dl class="level-hud" aria-label="Level progress">
+                <div class="level-hud__row">
+                  <dt>Level</dt>
+                  <dd id="dashboard-level" class="level-hud__badge">1</dd>
+                </div>
+                <div class="level-hud__row level-hud__row--title">
+                  <dt>Title</dt>
+                  <dd id="dashboard-level-title">Getting Started</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+
+          <div class="dashboard-card controls-card hud-card dashboard-card--controls">
+            <div class="dashboard-card__head">
+              <h2 class="dashboard-card__title">Controls</h2>
+            </div>
+            <ul class="controls-list" aria-label="Gesture controls">
+              <li class="controls-list__row">
+                <span class="controls-list__gesture">Hand left/right</span>
+                <span class="controls-list__action">One step per zone (via center)</span>
+              </li>
+              <li class="controls-list__row">
+                <span class="controls-list__gesture">
+                  <img
+                    class="hand-icon"
+                    src="assets/hand-icons/v.svg"
+                    alt=""
+                    width="22"
+                    height="22"
+                  />
+                  Peace sign
+                </span>
+                <span class="controls-list__action">Rotate (upper zone)</span>
+              </li>
+              <li class="controls-list__row">
+                <span class="controls-list__gesture">
+                  <img
+                    class="hand-icon"
+                    src="assets/hand-icons/fist.svg"
+                    alt=""
+                    width="22"
+                    height="22"
+                  />
+                  Fist
+                </span>
+                <span class="controls-list__action">Hard drop (upper zone)</span>
+              </li>
+              <li class="controls-list__row">
+                <span class="controls-list__gesture">
+                  <img
+                    class="hand-icon"
+                    src="assets/hand-icons/hand.svg"
+                    alt=""
+                    width="22"
+                    height="22"
+                  />
+                  Open palm
+                </span>
+                <span class="controls-list__action">Idle / move only</span>
+              </li>
+              <li class="controls-list__row">
+                <span class="controls-list__gesture">No hand</span>
+                <span class="controls-list__action">No action</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="dashboard-card camera-card hud-card dashboard-card--camera">
+            <div class="dashboard-card__head">
+              <h2 class="dashboard-card__title">Camera</h2>
+              <span class="camera-live-badge">
+                <span class="camera-live-badge__dot" aria-hidden="true"></span>
+                Live feed
+              </span>
+              <span
+                id="status-zone"
+                class="zone-badge zone-badge--center"
+                aria-live="polite"
+                >CENTER</span
+              >
+            </div>
+            <div class="webcam-frame">
+              <div class="webcam-panel" aria-label="Webcam preview">
+                <video id="webcam" playsinline muted autoplay></video>
+              <canvas
+                id="webcam-overlay"
+                width="320"
+                height="240"
+                aria-hidden="true"
+              ></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="dashboard-card next-block-card hud-card dashboard-card--next">
+            <div class="dashboard-card__head">
+              <h2 class="dashboard-card__title">Next Block</h2>
+            </div>
+            <div class="next-block-preview" id="next-block-preview">
+              <canvas
+                id="next-block-canvas"
+                width="128"
+                height="128"
+                aria-hidden="true"
+              ></canvas>
+              <p class="next-block-empty" id="next-block-empty">—</p>
+            </div>
+            <p class="next-block-name" id="next-block-name"></p>
+          </div>
+        </aside>
+      </main>
+
+      <div
+        class="pre-game-intro"
+        id="pre-game-intro"
+        hidden
+        aria-live="polite"
+        aria-hidden="true"
+      >
+        <video
+          id="pre-game-video"
+          class="pre-game-intro__video"
+          src="assets/talabat-game-start.webm"
+          playsinline
+          muted
+          preload="auto"
+        ></video>
+        <div
+          class="pre-game-countdown"
+          id="pre-game-countdown"
+          hidden
+          aria-hidden="true"
+        >
+          <p class="pre-game-countdown__num" id="pre-game-countdown-num">3</p>
+          <p class="pre-game-countdown__go" id="pre-game-countdown-go" hidden>
+            Let&rsquo;s play!
+          </p>
+        </div>
+      </div>
+
+      <footer class="app-footer">
+        <p>
+          Requires HTTPS (or localhost) for webcam. Best on Chrome / Edge
+          desktop.
+        </p>
+      </footer>
+    </div>
+
+    <div class="visually-hidden" aria-hidden="true">
+      <span id="status-player" class="status-badge status-off">Waiting for player</span>
+      <span id="status-tracking" class="status-badge status-off">Waiting</span>
+      <span id="status-gesture">—</span>
+      <span id="status-fps">—</span>
+      <span id="status-hand-x">—</span>
+    </div>
+
+    <!-- jQuery + Blockrain (local) -->
+    <script
+      src="https://code.jquery.com/jquery-3.7.1.min.js"
+      crossorigin="anonymous"
+    ></script>
+    <script src="blockrain.jquery.js"></script>
+
+    <!-- MediaPipe Hands (CDN) -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"
+      crossorigin="anonymous"
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"
+      crossorigin="anonymous"
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"
+      crossorigin="anonymous"
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/@mediapipe/face_detection/face_detection.js"
+      crossorigin="anonymous"
+    ></script>
+
+    <script src="game.js"></script>
+    <script src="levelSystem.js"></script>
+    <script src="scoreScreen.js"></script>
+    <script src="gameStartIntro.js"></script>
+    <script src="faceController.js"></script>
+    <script src="gesture.js"></script>
+  </body>
+</html>
